@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>VoyageFlow — Reimagined</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Dark, neumorphic + glass theme */
+        :root{
+            --bg:#0f1113;
+            --card:#121416;
+            --muted:#9aa3ad;
+            --accent1:#6d28d9; /* purple */
+            --accent2:#0ea5e9; /* blue */
+            --glass-border: rgba(255,255,255,0.06);
+        }
+
+        html,body { height:100%; margin:0; background: linear-gradient(180deg,#071019 0%, #0f1113 60%); color:#e6eef6; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+
+        .neo {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius:16px;
+            box-shadow: 8px 8px 18px rgba(0,0,0,0.7), -6px -6px 14px rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .glass {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(8px);
+            border-radius:12px;
+            border: 1px solid rgba(255,255,255,0.04);
+            box-shadow: 6px 6px 12px rgba(0,0,0,0.6), -4px -4px 10px rgba(255,255,255,0.02);
+        }
+
+        .muted { color: var(--muted); }
+
+        input[type="text"], input[type="email"], input[type="tel"]{
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.03);
+            padding: 12px 14px;
+            border-radius:10px;
+            color: #e6eef6;
+            width:100%;
+            outline: none;
+            transition: box-shadow .15s, transform .12s;
+        }
+        input:focus {
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.06), 0 1px 0 rgba(255,255,255,0.02) inset;
+            transform: translateY(-1px);
+            border-color: rgba(14,165,233,0.8);
+        }
+
+        button.primary {
+            background: linear-gradient(90deg, var(--accent1), var(--accent2));
+            border: none;
+            color:white;
+            padding:12px 20px;
+            border-radius:12px;
+            font-weight:600;
+            box-shadow: 0 6px 18px rgba(13,110,253,0.12);
+            transition: transform .12s, box-shadow .12s, opacity .12s;
+        }
+        button.primary:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(13,110,253,0.16); }
+
+        .destination-card img { border-top-left-radius:12px; border-top-right-radius:12px; }
+
+        .page { min-height:100vh; padding:48px 20px; box-sizing:border-box; }
+
+        .fade-in { animation: fadeIn .45s ease both; }
+        @keyframes fadeIn { from {opacity:0; transform: translateY(10px);} to {opacity:1; transform:none;} }
+
+        .error-message { color:#ff7b7b; font-size:0.9rem; margin-top:6px; }
+
+        /* modal style */
+        .modal-backdrop { background: rgba(2,6,23,0.7); backdrop-filter: blur(4px); }
+
+        /* small responsive tweaks */
+        @media (max-width:768px){
+            .page { padding:28px 14px; }
+        }
+
+        /* micro-animations */
+        .price-update { animation: pulse 0.5s ease-in-out; }
+        @keyframes pulse { 0%{ transform:scale(1);} 50%{ transform:scale(1.05);} 100%{ transform:scale(1);} }
+
+    </style>
+</head>
+<body>
+
+    <!-- PAGE 1: Registration (same IDs as original, changed appearance) -->
+    <div id="page1" class="page flex items-center justify-center">
+        <div class="neo w-full max-w-md p-8 fade-in">
+            <div class="text-center mb-6">
+                <h1 class="text-3xl font-bold">VoyageFlow</h1>
+                <p class="muted mt-2">Start your travel journey — now with a fresh look</p>
+            </div>
+
+            <form id="registrationForm" class="space-y-5">
+                <div>
+                    <label for="fullName" class="block text-sm muted mb-2">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" />
+                    <div id="fullNameError" class="error-message hidden"></div>
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm muted mb-2">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" />
+                    <div id="emailError" class="error-message hidden"></div>
+                </div>
+
+                <div>
+                    <label for="phone" class="block text-sm muted mb-2">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="10 digit phone number" />
+                    <div id="phoneError" class="error-message hidden"></div>
+                </div>
+
+                <div>
+                    <label for="pin" class="block text-sm muted mb-2">PIN Code</label>
+                    <input type="text" id="pin" name="pin" placeholder="6 digit PIN code" />
+                    <div id="pinError" class="error-message hidden"></div>
+                </div>
+
+                <button type="submit" class="w-full primary">Register for VoyageFlow</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAGE 2: Explore Destinations (IDs preserved) -->
+    <div id="page2" class="page hidden bg-transparent">
+        <nav class="w-full max-w-6xl mx-auto mb-6 flex justify-between items-center">
+            <h2 class="text-2xl font-bold">Explore Destinations</h2>
+            <div class="space-x-4 muted hidden md:inline-flex">
+                <a href="#paris" class="nav-link hover:underline">Paris</a>
+                <a href="#tokyo" class="nav-link hover:underline">Tokyo</a>
+                <a href="#rome" class="nav-link hover:underline">Rome</a>
+                <a href="#bali" class="nav-link hover:underline">Bali</a>
+                <a href="#newyork" class="nav-link hover:underline">New York</a>
+            </div>
+        </nav>
+
+        <div class="max-w-6xl mx-auto px-2">
+            <!-- Paris -->
+            <section id="paris" class="destination-section mb-10 destination-card neo overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Paris Eiffel Tower" class="w-full h-64 object-cover">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold mb-2">Paris, France</h3>
+                    <p class="muted">Experience the magic of the City of Light with its iconic Eiffel Tower and charming streets.</p>
+                </div>
+            </section>
+
+            <!-- Tokyo -->
+            <section id="tokyo" class="destination-section mb-10 destination-card neo overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1513407030348-c983a97b98d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Tokyo Shibuya Crossing" class="w-full h-64 object-cover">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold mb-2">Tokyo, Japan</h3>
+                    <p class="muted">Ancient traditions meet modern energy — from temples to neon-lit streets.</p>
+                </div>
+            </section>
+
+            <!-- Rome -->
+            <section id="rome" class="destination-section mb-10 destination-card neo overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Rome Colosseum" class="w-full h-64 object-cover">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold mb-2">Rome, Italy</h3>
+                    <p class="muted">Walk through history — the Colosseum, the Vatican, and timeless streets await.</p>
+                </div>
+            </section>
+
+            <!-- Bali -->
+            <section id="bali" class="destination-section mb-10 destination-card neo overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Bali Rice Terraces" class="w-full h-64 object-cover">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold mb-2">Bali, Indonesia</h3>
+                    <p class="muted">Pristine beaches meet lush rice terraces and spiritual serenity.</p>
+                </div>
+            </section>
+
+            <!-- New York -->
+            <section id="newyork" class="destination-section mb-10 destination-card neo overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="New York Manhattan Skyline" class="w-full h-64 object-cover">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold mb-2">New York, USA</h3>
+                    <p class="muted">A city that never sleeps: Broadway, museums, and endless urban energy.</p>
+                </div>
+            </section>
+
+            <div class="text-center mt-8">
+                <button id="goToPage3" class="primary">Plan Your Trip →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: Trip Itinerary & Price Calculator (IDs preserved) -->
+    <div id="page3" class="page hidden">
+        <div class="max-w-4xl mx-auto px-2">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold">Plan Your Perfect Trip</h2>
+                <p class="muted mt-2">Customize your travel experience and see the cost breakdown</p>
+            </div>
+
+            <div class="neo rounded-xl p-6 mb-8 text-center">
+                <h3 class="text-xl font-semibold">Total Trip Cost</h3>
+                <div id="totalPrice" class="price-display text-4xl font-bold text-green-400 mt-3">₹0</div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Travel Options -->
+                <div class="neo p-5">
+                    <h3 class="text-lg font-bold mb-3">Travel Options</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="20000">
+                            <div>
+                                <div class="font-medium">Economy Flight</div>
+                                <div class="muted text-sm">₹20,000</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="50000">
+                            <div>
+                                <div class="font-medium">Business Flight</div>
+                                <div class="muted text-sm">₹50,000</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="35000">
+                            <div>
+                                <div class="font-medium">Premium Train</div>
+                                <div class="muted text-sm">₹35,000</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Food Packages -->
+                <div class="neo p-5">
+                    <h3 class="text-lg font-bold mb-3">Food Packages</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="2000">
+                            <div>
+                                <div class="font-medium">Local Cuisine</div>
+                                <div class="muted text-sm">₹2,000</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="5000">
+                            <div>
+                                <div class="font-medium">Premium Buffet</div>
+                                <div class="muted text-sm">₹5,000</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="8000">
+                            <div>
+                                <div class="font-medium">Fine Dining Experience</div>
+                                <div class="muted text-sm">₹8,000</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Activities -->
+                <div class="neo p-5">
+                    <h3 class="text-lg font-bold mb-3">Activities</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="3000">
+                            <div>
+                                <div class="font-medium">City Tour</div>
+                                <div class="muted text-sm">₹3,000</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="7000">
+                            <div>
+                                <div class="font-medium">Adventure Sports</div>
+                                <div class="muted text-sm">₹7,000</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="5500">
+                            <div>
+                                <div class="font-medium">Cultural Experiences</div>
+                                <div class="muted text-sm">₹5,500</div>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center p-3 glass rounded-lg cursor-pointer">
+                            <input type="checkbox" class="trip-checkbox mr-3" data-price="12000">
+                            <div>
+                                <div class="font-medium">Luxury Spa Package</div>
+                                <div class="muted text-sm">₹12,000</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-8">
+                <button id="confirmTrip" class="primary">Confirm Your Trip</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 4: Thank You -->
+    <div id="page4" class="page hidden flex items-center justify-center">
+        <div class="neo p-10 text-center max-w-xl fade-in">
+            <svg class="w-20 h-20 mx-auto mb-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <h1 class="text-4xl font-bold mb-2">Thank You!</h1>
+            <h2 class="text-xl muted mb-6">for choosing VoyageFlow</h2>
+            <p class="muted mb-8">Your travel experience has been confirmed. Get ready for an amazing journey!</p>
+            <button id="startOver" class="glass px-8 py-3 rounded-lg font-semibold">Start Over</button>
+        </div>
+    </div>
+
+    <!-- Modals (IDs preserved) -->
+    <div id="successModal" class="modal fixed inset-0 hidden modal-backdrop flex items-center justify-center z-50">
+        <div class="neo p-8 max-w-md mx-4 text-center transform scale-95">
+            <div class="text-green-400 mb-4">
+                <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">Registration Successful!</h3>
+            <p class="muted mb-4">Welcome to VoyageFlow!</p>
+            <p class="muted text-sm">Redirecting in <span id="countdown">3</span> seconds...</p>
+        </div>
+    </div>
+
+    <div id="confirmationModal" class="modal fixed inset-0 hidden modal-backdrop flex items-center justify-center z-50">
+        <div class="neo p-8 max-w-md mx-4 text-center transform scale-95">
+            <div class="text-blue-400 mb-4">
+                <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">Your Trip is Confirmed!</h3>
+            <p class="muted mb-6">Get ready for an amazing experience!</p>
+            <button id="closeConfirmationModal" class="primary">Continue</button>
+        </div>
+    </div>
+
+    <!-- Original script (structure & behaviour preserved) -->
+    <script>
+        // Global state
+        let currentPage = 1;
+        let totalPrice = 0;
+
+        // DOM elements
+        const pages = {
+            1: document.getElementById('page1'),
+            2: document.getElementById('page2'),
+            3: document.getElementById('page3'),
+            4: document.getElementById('page4')
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            showPage(1);
+            initializeEventListeners();
+        });
+
+        // Page navigation
+        function showPage(pageNumber) {
+            // Hide all pages
+            Object.values(pages).forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            // Show target page
+            pages[pageNumber].classList.remove('hidden');
+            currentPage = pageNumber;
+
+            // Add fade-in effect
+            pages[pageNumber].style.opacity = '0';
+            setTimeout(() => {
+                pages[pageNumber].style.opacity = '1';
+            }, 50);
+        }
+
+        // Initialize event listeners
+        function initializeEventListeners() {
+            // Registration form
+            document.getElementById('registrationForm').addEventListener('submit', handleRegistration);
+
+            // Navigation buttons
+            document.getElementById('goToPage3').addEventListener('click', () => showPage(3));
+            document.getElementById('confirmTrip').addEventListener('click', handleTripConfirmation);
+            document.getElementById('startOver').addEventListener('click', handleStartOver);
+
+            // Modal close buttons
+            document.getElementById('closeConfirmationModal').addEventListener('click', () => {
+                hideModal('confirmationModal');
+                showPage(4);
+            });
+
+            // Trip checkboxes
+            document.querySelectorAll('.trip-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', updateTotalPrice);
+            });
+
+            // Smooth scrolling for navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            // Real-time validation
+            setupRealTimeValidation();
+        }
+
+        // Registration handling
+        function handleRegistration(e) {
+            e.preventDefault();
+
+            if (validateForm()) {
+                showModal('successModal');
+                startCountdown();
+            }
+        }
+
+        // Form validation
+        function validateForm() {
+            let isValid = true;
+
+            // Clear previous errors
+            clearErrors();
+
+            // Full name validation
+            const fullName = document.getElementById('fullName').value.trim();
+            if (!fullName) {
+                showError('fullNameError', 'Full name is required');
+                isValid = false;
+            } else if (fullName.length < 2) {
+                showError('fullNameError', 'Name must be at least 2 characters');
+                isValid = false;
+            }
+
+            // Email validation
+            const email = document.getElementById('email').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email) {
+                showError('emailError', 'Email is required');
+                isValid = false;
+            } else if (!emailRegex.test(email)) {
+                showError('emailError', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Phone validation
+            const phone = document.getElementById('phone').value.trim();
+            const phoneRegex = /^\d{10}$/;
+            if (!phone) {
+                showError('phoneError', 'Phone number is required');
+                isValid = false;
+            } else if (!phoneRegex.test(phone)) {
+                showError('phoneError', 'Phone number must be exactly 10 digits');
+                isValid = false;
+            }
+
+            // PIN validation
+            const pin = document.getElementById('pin').value.trim();
+            const pinRegex = /^\d{6}$/;
+            if (!pin) {
+                showError('pinError', 'PIN code is required');
+                isValid = false;
+            } else if (!pinRegex.test(pin)) {
+                showError('pinError', 'PIN code must be exactly 6 digits');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // Real-time validation setup
+        function setupRealTimeValidation() {
+            const fields = ['fullName', 'email', 'phone', 'pin'];
+
+            fields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                field.addEventListener('blur', function() {
+                    validateField(fieldId);
+                });
+
+                field.addEventListener('input', function() {
+                    clearFieldError(fieldId);
+                });
+            });
+        }
+
+        function validateField(fieldId) {
+            const field = document.getElementById(fieldId);
+            const value = field.value.trim();
+            const errorElement = document.getElementById(fieldId + 'Error');
+
+            switch(fieldId) {
+                case 'fullName':
+                    if (!value) {
+                        showError(fieldId + 'Error', 'Full name is required');
+                    } else if (value.length < 2) {
+                        showError(fieldId + 'Error', 'Name must be at least 2 characters');
+                    }
+                    break;
+                case 'email':
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!value) {
+                        showError(fieldId + 'Error', 'Email is required');
+                    } else if (!emailRegex.test(value)) {
+                        showError(fieldId + 'Error', 'Please enter a valid email address');
+                    }
+                    break;
+                case 'phone':
+                    const phoneRegex = /^\d{10}$/;
+                    if (!value) {
+                        showError(fieldId + 'Error', 'Phone number is required');
+                    } else if (!phoneRegex.test(value)) {
+                        showError(fieldId + 'Error', 'Phone number must be exactly 10 digits');
+                    }
+                    break;
+                case 'pin':
+                    const pinRegex = /^\d{6}$/;
+                    if (!value) {
+                        showError(fieldId + 'Error', 'PIN code is required');
+                    } else if (!pinRegex.test(value)) {
+                        showError(fieldId + 'Error', 'PIN code must be exactly 6 digits');
+                    }
+                    break;
+            }
+        }
+
+        // Error handling
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(element => {
+                element.classList.add('hidden');
+            });
+        }
+
+        function clearFieldError(fieldId) {
+            const errorElement = document.getElementById(fieldId + 'Error');
+            errorElement.classList.add('hidden');
+        }
+
+        // Modal handling
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                const inner = modal.querySelector('.neo') || modal.querySelector('.bg-white');
+                if (inner) {
+                    inner.classList.remove('scale-95');
+                    inner.classList.add('scale-100');
+                }
+            }, 50);
+        }
+
+        function hideModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const inner = modal.querySelector('.neo') || modal.querySelector('.bg-white');
+            if (inner) {
+                inner.classList.remove('scale-100');
+                inner.classList.add('scale-95');
+            }
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Countdown for success modal
+        function startCountdown() {
+            let count = 3;
+            const countdownElement = document.getElementById('countdown');
+
+            const countdown = setInterval(() => {
+                count--;
+                countdownElement.textContent = count;
+
+                if (count <= 0) {
+                    clearInterval(countdown);
+                    hideModal('successModal');
+                    showPage(2);
+                }
+            }, 1000);
+        }
+
+        // Price calculation
+        function updateTotalPrice() {
+            totalPrice = 0;
+
+            document.querySelectorAll('.trip-checkbox:checked').forEach(checkbox => {
+                totalPrice += parseInt(checkbox.dataset.price);
+            });
+
+            const priceElement = document.getElementById('totalPrice');
+            priceElement.textContent = '₹' + totalPrice.toLocaleString();
+            priceElement.classList.add('price-update');
+
+            setTimeout(() => {
+                priceElement.classList.remove('price-update');
+            }, 500);
+        }
+
+        // Trip confirmation
+        function handleTripConfirmation() {
+            showModal('confirmationModal');
+        }
+
+        // Start over functionality
+        function handleStartOver() {
+            // Reset form
+            document.getElementById('registrationForm').reset();
+            clearErrors();
+
+            // Reset checkboxes
+            document.querySelectorAll('.trip-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+
+            // Reset price
+            totalPrice = 0;
+            document.getElementById('totalPrice').textContent = '₹0';
+
+            // Go to first page
+            showPage(1);
+        }
+    </script>
+</body>
+</html>
